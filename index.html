@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Igelkotts Fastigheter – Bostäder &amp; Mäkleri</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  <!-- Toppbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">I</div>
+        <div>
+          <span class="brand-sub">IGELKOTT V · FASTIGHETSFÖRMEDLING</span>
+          <h1 class="brand-title">Igelkotts <strong>Fastigheter</strong></h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions" id="auth-nav">
+        <span class="badge-test">TESTSYSTEM · FIKTIVA BOSTÄDER</span>
+        <button class="btn btn-outline" id="btn-open-auth">Logga in / Skapa konto</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Sökfilter -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">BOSTÄDER TILL SALU</span>
+      <h2>Hitta ditt nästa hem, <em>tryggt och enkelt.</em></h2>
+      <p class="hero-desc">
+        Bläddra bland aktuella bostäder helt öppet. Logga in för att se visningstider, lägga bud, köpa direkt till baspris eller annonsera ut din egen bostad.
+      </p>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="filter-search">Sök adress</label>
+          <input type="text" id="filter-search" placeholder="T.ex. Storgatan 12..." />
+        </div>
+        <div class="filter-group">
+          <label for="filter-max-price">Maxpris (kr)</label>
+          <input type="number" id="filter-max-price" placeholder="T.ex. 4500000" step="100000" />
+        </div>
+        <div class="filter-group">
+          <label for="filter-min-rooms">Minst antal rum</label>
+          <select id="filter-min-rooms">
+            <option value="0">Alla</option>
+            <option value="1">Minst 1 rum</option>
+            <option value="2">Minst 2 rum</option>
+            <option value="3">Minst 3 rum</option>
+            <option value="4">Minst 4 rum</option>
+            <option value="5">Minst 5+ rum</option>
+          </select>
+        </div>
+        <div class="filter-check">
+          <label>
+            <input type="checkbox" id="filter-hide-sold" />
+            Dölj sålda bostäder
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Huvudinnehåll -->
+  <main class="container main-content">
+    <!-- Flikar (visas när man är inloggad) -->
+    <div class="portal-tabs hidden" id="portal-tabs">
+      <button class="tab-btn active" data-tab="listings">Alla bostäder</button>
+      <button class="tab-btn" data-tab="sell">+ Lägg ut bostad</button>
+      <button class="tab-btn" data-tab="my-portal">Min kundportal (Mina objekt &amp; bud)</button>
+    </div>
+
+    <!-- VY 1: Bostadslista -->
+    <section id="view-listings" class="view-section">
+      <div id="properties-grid" class="properties-grid">
+        <p class="loading-text">Laddar bostäder från databasen...</p>
+      </div>
+    </section>
+
+    <!-- VY 2: Lägg ut bostad -->
+    <section id="view-sell" class="view-section hidden">
+      <div class="card form-card">
+        <span class="eyebrow">ANNONSERA BOSTAD</span>
+        <h3>Lägg ut ett hus eller en lägenhet till salu</h3>
+        <form id="create-property-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prop-address">Adress *</label>
+              <input type="text" id="prop-address" required placeholder="T.ex. Ekbacksvägen 14, Sollentuna" />
+            </div>
+            <div class="form-group">
+              <label for="prop-price">Baspris (kr) *</label>
+              <input type="number" id="prop-price" required min="1" placeholder="T.ex. 3850000" />
+            </div>
+            <div class="form-group">
+              <label for="prop-rooms">Antal rum *</label>
+              <input type="number" id="prop-rooms" required min="1" step="0.5" placeholder="T.ex. 4" />
+            </div>
+            <div class="form-group">
+              <label for="prop-area">Ungefärlig yta (m²) *</label>
+              <input type="number" id="prop-area" required min="1" placeholder="T.ex. 112" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prop-viewings">Visningstider (visas för inloggade spekulanter)</label>
+            <input type="text" id="prop-viewings" placeholder="T.ex. Söndag 20 dec kl. 13:00–14:00 &amp; Måndag 21 dec kl. 17:30–18:15" />
+          </div>
+
+          <div class="form-group">
+            <label for="prop-images">Egna bilder på bostaden (välj en eller flera)</label>
+            <input type="file" id="prop-images" accept="image/*" multiple />
+            <small class="help-text">Bilderna laddas upp säkert till Supabase Storage.</small>
+          </div>
+
+          <!-- Interaktiv Planritning -->
+          <div class="form-group floorplan-wrapper">
+            <label>Möbleringsförslag på karta (frivilligt)</label>
+            <p class="help-text">Rita väggar med musen/fingret eller klicka för att placera ut möbler på planritningen.</p>
+
+            <div class="floorplan-toolbar">
+              <button type="button" class="tool-btn active" data-tool="wall">✎ Rita vägg</button>
+              <button type="button" class="tool-btn" data-tool="door">🚪 Dörr</button>
+              <button type="button" class="tool-btn" data-tool="bed">🛏️ Säng</button>
+              <button type="button" class="tool-btn" data-tool="sofa">🛋️ Soffa</button>
+              <button type="button" class="tool-btn" data-tool="table">🪑 Matbord</button>
+              <button type="button" class="tool-btn" data-tool="kitchen">🍳 Kök</button>
+              <button type="button" class="tool-btn" data-tool="wc">🚽 WC/Bad</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-clear-floorplan">Rensa karta</button>
+            </div>
+
+            <canvas id="floorplan-canvas" width="640" height="360"></canvas>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btn-submit-property">Publicera bostadsannons</button>
+          <p id="sell-feedback" class="feedback-msg"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- VY 3: Min Kundportal -->
+    <section id="view-my-portal" class="view-section hidden">
+      <div class="portal-grid">
+        <div class="card">
+          <span class="eyebrow">MINA FÖRSÄLJNINGAR</span>
+          <h3>Bostäder jag lagt ut &amp; inkomna bud</h3>
+          <div id="my-listings-container">
+            <p class="loading-text">Laddar dina bostäder...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">MINA KÖP &amp; BUD</span>
+          <h3>Mina lagda bud &amp; köpta bostäder</h3>
+          <div id="my-bids-container">
+            <p class="loading-text">Laddar dina bud...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Detaljvy för en bostad -->
+  <div class="modal-backdrop hidden" id="property-modal">
+    <div class="modal-card modal-lg">
+      <button class="modal-close" id="close-property-modal">&times;</button>
+      <div id="property-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Logga in / Skapa konto -->
+  <div class="modal-backdrop hidden" id="auth-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="close-auth-modal">&times;</button>
+      <span class="eyebrow">KUNDPORTAL</span>
+      <h3>Logga in på Igelkotts Fastigheter</h3>
+      <p class="help-text">Konto krävs för att se visningstider, lägga bud, köpa bostad eller annonsera.</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Logga in</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup">Skapa konto</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="form-group hidden" id="auth-name-group">
+          <label for="auth-name">Fullständigt namn</label>
+          <input type="text" id="auth-name" placeholder="För- och efternamn" />
+        </div>
+        <div class="form-group">
+          <label for="auth-email">E-postadress</label>
+          <input type="email" id="auth-email" required placeholder="namn@exempel.se" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Lösenord (minst 6 tecken)</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="auth-submit-btn">Logga in</button>
+        <p id="auth-feedback" class="feedback-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© Igelkotts Fastigheter · En del av Igelkott V · Testversion utan verkliga fastighetsaffärer</p>
+    </div>
+  </footer>
+
+  <script src="supabase-client.js"></script>
+  <script src="floorplan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
